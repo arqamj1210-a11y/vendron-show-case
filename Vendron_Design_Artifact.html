@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vendron – Smart Vending Machine with Online Payment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,600..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f4f0;--surface:#fff;--ink:#16181d;--muted:#5f6570;--line:#c9c6bd;--accent:#c8281e;--sig:#1f5fbf;--ok:#1d7a46;--warn:#b26a00;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#14161a;--surface:#1c1f25;--ink:#ecebe6;--muted:#9aa0aa;--line:#3a3e47;--accent:#ff5a4d;--sig:#6aa2ff;--ok:#4cc582;--warn:#e8a43a}}
+:root[data-theme=dark]{--bg:#14161a;--surface:#1c1f25;--ink:#ecebe6;--muted:#9aa0aa;--line:#3a3e47;--accent:#ff5a4d;--sig:#6aa2ff;--ok:#4cc582;--warn:#e8a43a}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif}
+.wrap{display:grid;grid-template-columns:210px minmax(0,1fr);max-width:1100px;margin:auto;gap:32px;padding:0 20px}
+nav{position:sticky;top:env(safe-area-inset-top,0px);align-self:start;padding:28px 0;font:13px "IBM Plex Mono",monospace}
+nav a{display:block;color:var(--muted);text-decoration:none;padding:5px 0 5px 10px;border-left:2px solid var(--line)}
+nav a:hover{color:var(--accent);border-color:var(--accent)}
+nav button{margin-top:14px}
+main{padding:28px 0 80px;max-width:820px}
+section{padding:36px 0;border-bottom:1px solid var(--line)}
+.eb{font:500 12px "IBM Plex Mono",monospace;color:var(--accent);margin:0 0 4px}
+h1,h2{font-family:Archivo,Impact,sans-serif;font-stretch:75%;font-weight:700;line-height:1.05;margin:0 0 14px}
+h1{font-size:clamp(44px,8vw,76px);letter-spacing:.5px}h2{font-size:34px}h3{font:600 15px "IBM Plex Sans",sans-serif;margin:18px 0 6px}
+p{margin:0 0 12px}code,.m{font-family:"IBM Plex Mono",monospace;font-size:12.5px}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));border:1px solid var(--ink);margin:18px 0}
+.meta div{padding:8px 12px;border-right:1px solid var(--line);font-size:13px}.meta b{display:block;font:400 11px "IBM Plex Mono",monospace;color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--sig);padding:14px}.card b{font:500 12px "IBM Plex Mono",monospace;color:var(--sig)}
+.sc{overflow-x:auto;border:1px solid var(--line);background:var(--surface);margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:500 11.5px "IBM Plex Mono",monospace;color:var(--muted);background:var(--bg)}
+td:first-child{font-weight:600}.was{color:var(--accent);text-decoration:line-through}.now{color:var(--ok)}
+svg{display:block;min-width:620px;width:100%;height:auto}svg text{font:11px "IBM Plex Mono",monospace;fill:var(--ink)}
+.bx{fill:var(--surface);stroke:var(--ink);stroke-width:1.3}.bs{stroke:var(--sig)}.ba{stroke:var(--accent)}.ln{stroke:var(--sig);stroke-width:1.5;fill:none}.pw{stroke:var(--accent);stroke-width:1.5;fill:none;stroke-dasharray:5 3}
+.sm{fill:var(--muted)!important;font-size:10px}
+pre{background:var(--surface);border:1px solid var(--line);padding:12px;overflow:auto;font:12px/1.5 "IBM Plex Mono",monospace;margin:10px 0}
+button,.tabs button{font:500 13px "IBM Plex Mono",monospace;background:var(--surface);color:var(--ink);border:1px solid var(--ink);padding:7px 12px;cursor:pointer}
+button:hover{background:var(--ink);color:var(--bg)}button[aria-pressed=true],.tabs button.on{background:var(--ink);color:var(--bg)}
+:focus-visible{outline:3px solid var(--sig);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.cap{font-size:13px;color:var(--muted)}
+#cv{position:relative;height:420px;border:1px solid var(--line);background:#20242b;overflow:hidden;touch-action:none}
+#cv canvas{display:block}.lb{position:absolute;font:11px "IBM Plex Mono",monospace;color:#fff;background:#c8281ecc;padding:1px 5px;pointer-events:none;white-space:nowrap}
+.bar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.demo{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:16px}
+.scr{background:#0c1117;color:#d7e3f2;border:6px solid #2b313a;border-radius:6px;padding:12px;min-height:330px;font-family:"IBM Plex Mono",monospace;font-size:12px;position:relative;overflow:hidden}
+.scr h4{margin:0 0 8px;color:#6fe3a0;font-weight:500}.it{display:flex;justify-content:space-between;width:100%;margin:5px 0;background:#18202b;color:#d7e3f2;border-color:#3a4658}
+.qr{width:120px;height:120px;background:#fff;margin:8px auto;display:grid;grid-template-columns:repeat(15,1fr);padding:4px}.qr i{background:#000}.qr i.w{background:#fff}
+.drop{position:absolute;left:50%;top:60%;width:34px;height:34px;margin-left:-17px;background:#e8a43a;border-radius:4px;transition:transform .9s ease-in;opacity:0}
+.drop.go{opacity:1;transform:translateY(120px)}
+#log{height:330px;overflow:auto;background:var(--surface);border:1px solid var(--line);padding:8px;font:12px/1.5 "IBM Plex Mono",monospace;margin:0}
+#log .e{color:var(--accent)}#log .k{color:var(--ok)}
+.tot td{font-weight:700;border-top:2px solid var(--ink)}.split{display:flex;height:22px;border:1px solid var(--ink);margin:12px 0}.split i{display:block}
+@media(max-width:900px){.wrap{display:block}nav{display:flex;overflow-x:auto;gap:6px;padding:10px 0;background:var(--bg);z-index:5;top:env(safe-area-inset-top,0px)}nav a{white-space:nowrap;border-left:0;border-bottom:2px solid var(--line)}.demo{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style></head><body>
+<div class="wrap">
+<nav aria-label="Sections"><a href="#s1">01 · Overview</a><a href="#s2">02 · Design</a><a href="#s3">03 · Architecture</a><a href="#s4">04 · Block diagram</a><a href="#s5">05 · Flowcharts</a><a href="#s6">06 · Specs</a><a href="#s7">07 · 3D model</a><a href="#s8">08 · Virtual demo</a><a href="#s9">09 · BOM</a><button id="th" type="button">Toggle theme</button></nav>
+<main>
+<section id="s1"><p class="eb">01 · Overview</p><h1>Vendron</h1>
+<p>A cashless smart vending machine prototype. The customer scans a QR code, picks an item on their phone, pays with a mobile wallet, and the ESP32 dispenses once the server confirms payment.</p>
+<div class="meta"><div><b>Doc no.</b>VND-ICT-01</div><div><b>Rev</b>A</div><div><b>Date</b>November 2026</div><div><b>Course</b>ICT, Semester 01</div><div><b>Supervisor</b>Umer Farooq</div><div><b>Institution</b>Air University, Mechatronics Engineering</div></div>
+<p class="m">Team: Muhammad Touseef Ayub (2600874) · Arqam Javed (2600778) · Syed Usman Mujtaba (2600760)</p>
+<div class="cards"><div class="card"><b>OBJ-1</b><p>Complete one cashless loop from QR scan to dispensed item in a bench demonstration.</p></div><div class="card"><b>OBJ-2</b><p>Dispense only after the server verifies payment; refund or abort on any failure.</p></div><div class="card"><b>OBJ-3</b><p>Log every transaction in a cloud database so an owner can see sales and stock remotely.</p></div></div>
+<div class="sc"><table><tr><th>Aspect</th><th>Prototype (this project)</th><th>Full-scale version</th></tr><tr><td>Cabinet</td><td>Small custom cabinet</td><td>Commercial-size multi-shelf cabinet</td></tr><tr><td>Dispensing</td><td>DC motor driving one coil via relay</td><td>Multiple motorised coils or lifts</td></tr><tr><td>Payment</td><td>Simulated or sandbox wallet flow</td><td>Live Easypaisa / Raast merchant integration</td></tr><tr><td>Backend</td><td>Firebase or Node.js</td><td>Hardened cloud service with owner dashboard</td></tr><tr><td>Budget</td><td>PKR 4,000 – 7,300</td><td>Not estimated</td></tr></table></div></section>
+
+<section id="s2"><p class="eb">02 · Design approach</p><h2>Design approach</h2>
+<h3>Engineering principles</h3>
+<p>The server is the single source of truth for payment state. The ESP32 never trusts the phone: it acts only on a signed-off dispense command carrying a transaction ID. Every command is acknowledged, and every failure path ends in a defined state (refund, retry or abort).</p>
+<h3>Mechanical approach</h3>
+<p>A small cabinet holds an item shelf with a motor-driven coil. When the relay closes, the motor turns for a set time and the item falls to a pickup slot. The LCD faces the customer; the electronics sit in a separate compartment away from the item path.</p>
+<h3>Corrections applied to the report</h3>
+<div class="sc"><table><tr><th>Topic</th><th>Was</th><th>Now</th></tr>
+<tr><td>Actuator</td><td class="was">“DC motor/servo”</td><td class="now">One DC gear motor switched by a relay module</td></tr>
+<tr><td>Server → ESP32</td><td class="was">Server “sends” command over Wi-Fi</td><td class="now">ESP32 holds an outbound connection to Firebase and listens for commands (a home Wi-Fi ESP32 is not directly reachable)</td></tr>
+<tr><td>Payment</td><td class="was">“Easypaisa/Raast”, undefined</td><td class="now">Sandbox or simulated callback for the demo; live wallets are future work</td></tr>
+<tr><td>Numbering</td><td class="was">List continues 5–8 after step 4</td><td class="now">Restarted per list</td></tr>
+<tr><td>Spelling</td><td class="was">“Ahamd”, “scaning”, “Roll no / Reg. No”</td><td class="now">“Ahmad”, “scanning”, “Reg. no.”</td></tr></table></div></section>
+
+<section id="s3"><p class="eb">03 · Architecture</p><h2>Layered architecture</h2><div class="sc"><svg id="arch" viewBox="0 0 700 330" role="img" aria-label="Layered architecture"></svg></div>
+<p class="cap">Each layer talks only to its neighbour. The phone and the ESP32 never talk to each other directly.</p>
+<h3>Example frames</h3>
+<pre>// server → ESP32 (Firebase path /machines/VND01/cmd)
+{"id":"CMD-0007","txn":"TXN-0042","slot":2,"action":"dispense","ttl_s":30}
+// ESP32 → server
+{"id":"ACK-0007","cmd":"CMD-0007","status":"done","ms":1500}</pre></section>
+
+<section id="s4"><p class="eb">04 · Block diagram</p><h2>Block diagram</h2><div class="sc"><svg id="blk" viewBox="0 0 700 330" role="img" aria-label="Block diagram"></svg></div>
+<p class="cap">Solid blue lines are signals. Dashed red lines are power. Pin numbers are proposed and must be checked on the real board.</p></section>
+
+<section id="s5"><p class="eb">05 · Flowcharts</p><h2>Flowcharts</h2><div class="tabs" role="tablist" id="ft"></div><div class="sc"><svg id="fl" role="img" aria-label="Flowchart"></svg></div><p class="cap" id="fc"></p></section>
+
+<section id="s6"><p class="eb">06 · System design and specs</p><h2>System design and specs</h2>
+<h3>Hardware (proposed pins)</h3>
+<div class="sc"><table><tr><th>Component</th><th>Interface</th><th>Function</th><th>Operating rule</th></tr>
+<tr><td>ESP32 dev board</td><td>Wi-Fi, GPIO, I2C</td><td>Edge controller</td><td>Acts only on a valid, unexpired CMD ID</td></tr>
+<tr><td>Relay module</td><td>GPIO26 → IN</td><td>Switches motor supply</td><td>Closed for the dispense time, then released; max one dispense at a time</td></tr>
+<tr><td>DC gear motor</td><td>Relay contacts</td><td>Turns the coil</td><td>Run time is a tunable constant; flyback diode across motor</td></tr>
+<tr><td>LCD 16×2 (I2C)</td><td>SDA GPIO21, SCL GPIO22</td><td>Shows state and messages</td><td>Shows Ready, Paid, Dispensing, Error</td></tr></table></div>
+<h3>Web and cloud</h3>
+<div class="sc"><table><tr><th>Component</th><th>Interface</th><th>Function</th><th>Operating rule</th></tr>
+<tr><td>Customer page</td><td>HTTPS, QR link</td><td>Item choice and payment start</td><td>Creates a TXN ID; never sends dispense commands</td></tr>
+<tr><td>Payment (sandbox)</td><td>Callback to server</td><td>Confirms paid or failed</td><td>Dispense only on paid; timeout 120 s</td></tr>
+<tr><td>Server / Firebase</td><td>HTTPS, realtime DB</td><td>Verifies payment, issues CMD, logs</td><td>Duplicate callbacks are ignored by TXN ID</td></tr></table></div>
+<h3>Failure handling</h3>
+<p>Payment timeout: cancel the TXN, no dispense. Dispense not acknowledged within 10 s: retry once, then mark FAULT and refund. Wi-Fi loss: LCD shows Offline and the machine refuses new sales.</p></section>
+
+<section id="s7"><p class="eb">07 · 3D model</p><h2>3D model</h2>
+<div class="bar" id="cam"></div><div id="cv" aria-label="3D model of Vendron cabinet"></div>
+<div class="bar"><button id="ex" aria-pressed="false" type="button">Exploded view</button><span id="md"></span></div>
+<p class="cap">Drag to orbit, scroll to zoom. The model uses primitive shapes and is not to scale.</p></section>
+
+<section id="s8"><p class="eb">08 · Virtual demo</p><h2>Virtual demo</h2>
+<p>Choose an item, then pick how the payment ends. Item names and prices are demo values.</p>
+<div class="demo"><div class="scr" id="scr" aria-live="polite"></div><pre id="log" aria-label="Event log"></pre></div>
+<label class="m"><input type="checkbox" id="flt"> Simulate a motor fault</label></section>
+
+<section id="s9"><p class="eb">09 · Bill of materials</p><h2>Bill of materials</h2>
+<p>Prices are team estimates for the Pakistani market and must be confirmed against shop quotes. The source budget is PKR 4,000 – 7,300.</p>
+<div class="sc"><table id="bom"><tr><th>Item</th><th>Qty</th><th>PKR</th></tr></table></div><div class="split" id="sp"></div></section>
+</main></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+const $=s=>document.querySelector(s),NS="http://www.w3.org/2000/svg";
+$("#th").onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).getPropertyValue("--bg").trim()==="#14161a";r.dataset.theme=d?"light":"dark"};
+const B=(x,y,w,h,t,c="",s="")=>`<rect class="bx ${c}" x="${x}" y="${y}" width="${w}" height="${h}"/><text x="${x+w/2}" y="${y+h/2+(s?-3:4)}" text-anchor="middle">${t}</text>${s?`<text class="sm" x="${x+w/2}" y="${y+h/2+11}" text-anchor="middle">${s}</text>`:""}`;
+const L=(x1,y1,x2,y2,t="",c="ln")=>`<path class="${c}" d="M${x1} ${y1}L${x2} ${y2}"/>${t?`<text class="sm" x="${(x1+x2)/2+6}" y="${(y1+y2)/2-4}">${t}</text>`:""}`;
+$("#arch").innerHTML=B(40,10,620,56,"Customer layer","bs","Phone · QR code · mobile web page (HTML/JS)")+B(40,100,620,56,"Cloud layer","bs","Firebase or Node.js · payment verification · transaction log")+B(40,190,620,56,"Edge layer","ba","ESP32 · Wi-Fi client · command listener · LCD driver")+B(40,274,620,50,"Actuation layer","","Relay module · DC gear motor · item coil")+L(350,66,350,100,"HTTPS")+L(350,156,350,190,"Wi-Fi · realtime DB / HTTPS")+L(350,246,350,274,"GPIO");
+$("#blk").innerHTML=B(30,20,150,50,"5 V supply","ba","assumed USB adapter")+B(30,250,150,50,"12 V supply","ba","assumed adapter")+B(260,100,170,90,"ESP32","ba","Wi-Fi 802.11 b/g/n")+B(520,20,150,50,"LCD 16×2 I2C","bs")+B(520,115,150,60,"Relay module","bs","IN ← GPIO26")+B(520,250,150,50,"DC gear motor")+B(30,115,150,60,"Cloud","bs","Firebase / Node.js")+
+L(180,45,300,100,"5 V VIN","pw")+L(430,125,520,50,"I2C SDA21/SCL22")+L(430,145,520,145,"GPIO26")+L(595,175,595,250,"switched 12 V","pw")+L(180,275,520,275,"12 V rail","pw")+L(180,145,260,145,"Wi-Fi · HTTPS");
+const F={m:["Customer scans QR","Phone opens web page","Select item → create TXN ID","Pay with wallet (sandbox)","Server verifies payment","Server writes CMD to database","ESP32 reads CMD, runs motor","ESP32 sends ACK","Server logs TXN as complete"],p:["Payment started","Paid? → yes: issue CMD","No / declined: mark FAILED","No reply in 120 s: mark TIMEOUT","Duplicate callback: ignore by TXN ID","Dispense fault after paid: REFUND","Refund recorded in log","LCD shows result"],h:["Boot and join Wi-Fi","Listen on /machines/VND01/cmd","New CMD? check ID and TTL","Valid: relay ON, motor runs","Relay OFF after set time","Send ACK; LCD shows Done","No ACK in 10 s: server retries once","Second failure: FAULT state"]},
+C={m:"Main flow: one sale from scan to log.",p:"Payment flows: success, failure, timeout and refund.",h:"Hardware flow: ESP32 firmware loop."};
+function draw(k){const a=F[k];$("#fl").setAttribute("viewBox",`0 0 700 ${a.length*52+10}`);$("#fl").innerHTML=a.map((t,i)=>B(180,i*52+6,340,36,t,i%2?"bs":"")+(i<a.length-1?L(350,i*52+42,350,i*52+58):"")).join("");$("#fc").textContent=C[k];document.querySelectorAll("#ft button").forEach(b=>b.classList.toggle("on",b.dataset.k===k))}
+[["m","Main flow"],["p","Payment flows"],["h","Hardware flow"]].forEach(([k,n])=>{const b=document.createElement("button");b.textContent=n;b.dataset.k=k;b.onclick=()=>draw(k);$("#ft").append(b)});draw("m");
+const BOM=[["ESP32 dev board",1,1400],["Relay module (1 channel)",1,250],["DC gear motor",1,450],["LCD 16×2 with I2C backpack",1,600],["5 V USB adapter",1,350],["12 V adapter",1,700],["Cabinet materials (acrylic or MDF)",1,1800],["Coil and dispensing parts",1,450],["Wires, diode, connectors",1,500]],tot=BOM.reduce((s,r)=>s+r[2],0),cl=["#1f5fbf","#c8281e","#1d7a46","#b26a00","#6a4fbf","#2a9aa8","#777","#aa3f7a","#444"];
+$("#bom").innerHTML+=BOM.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2].toLocaleString()}</td></tr>`).join("")+`<tr class="tot"><td>Total</td><td></td><td>${tot.toLocaleString()}</td></tr>`;
+$("#sp").innerHTML=BOM.map((r,i)=>`<i title="${r[0]}" style="width:${r[2]/tot*100}%;background:${cl[i]}"></i>`).join("");
+// 3D
+(function(){const el=$("#cv"),W=()=>el.clientWidth,sc=new THREE.Scene(),cm=new THREE.PerspectiveCamera(45,W()/420,.1,100),rn=new THREE.WebGLRenderer({antialias:true});
+rn.setSize(W(),420);rn.setPixelRatio(Math.min(devicePixelRatio,2));el.appendChild(rn.domElement);
+sc.add(new THREE.AmbientLight(0xffffff,.7));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(4,6,5);sc.add(dl);
+const ct=new THREE.OrbitControls(cm,rn.domElement);ct.enableDamping=true;const mats=[],parts=[],lbs=[];
+function add(n,geo,col,x,y,z,ex,lab){const m=new THREE.MeshStandardMaterial({color:col,transparent:true});mats.push(m);const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.userData.b=o.position.clone();o.userData.e=new THREE.Vector3(...ex);sc.add(o);parts.push(o);if(lab){const d=document.createElement("div");d.className="lb";d.textContent=n;el.appendChild(d);lbs.push([d,o])}return o}
+add("Cabinet shell",new THREE.BoxGeometry(2.4,3.6,1.6),0x3a4658,0,1.8,0,[0,0,0]);
+add("Glass door",new THREE.BoxGeometry(1.6,2.2,.06),0x6fb7e8,-.3,2.3,.84,[-1.2,0,1.2],1).material.opacity=.5;
+for(let i=0;i<2;i++){add("Item coil",new THREE.TorusGeometry(.35,.06,8,20),0xe8a43a,-.3,2.9-i*1.2,.2,[-.2,0,.8],i==0)}
+add("Motor",new THREE.CylinderGeometry(.18,.18,.5,16),0x888888,.9,2.9,-.2,[1.5,.5,0],1).rotation.z=Math.PI/2;
+add("LCD",new THREE.BoxGeometry(.6,.35,.05),0x2fd27a,.95,3.1,.84,[1.5,.8,1.2],1);
+add("Relay + ESP32",new THREE.BoxGeometry(.9,.12,.6),0xc8281e,.5,.9,-.4,[1.4,-.2,-.8],1);
+add("Pickup slot",new THREE.BoxGeometry(1.4,.4,.1),0x111111,-.3,.35,.84,[-.2,-.6,1.2],1);
+add("Base",new THREE.BoxGeometry(2.6,.1,1.8),0x222831,0,-.05,0,[0,-1,0]);
+const P={iso:[5,4.5,6],front:[0,2,8],side:[8,2,0],back:[0,2,-8],top:[0,9,.1]},cb=$("#cam");
+Object.keys(P).forEach(k=>{const b=document.createElement("button");b.textContent=k;b.type="button";b.onclick=()=>{cm.position.set(...P[k]);ct.target.set(0,1.8,0)};cb.append(b)});cm.position.set(...P.iso);ct.target.set(0,1.8,0);
+let ex=false;$("#ex").onclick=function(){ex=!ex;this.setAttribute("aria-pressed",ex)};
+["solid","xray","wireframe"].forEach((k,i)=>{const b=document.createElement("button");b.textContent=k;b.type="button";b.setAttribute("aria-pressed",i==0);b.onclick=()=>{mats.forEach((m,j)=>{m.wireframe=k=="wireframe";m.opacity=k=="xray"?.3:(j==1?.5:1)});[...$("#md").children].forEach(c=>c.setAttribute("aria-pressed",c==b))};$("#md").append(b)});
+const v=new THREE.Vector3();(function an(){requestAnimationFrame(an);parts.forEach(o=>o.position.lerp(ex?o.userData.b.clone().add(o.userData.e):o.userData.b,.12));ct.update();rn.render(sc,cm);lbs.forEach(([d,o])=>{o.getWorldPosition(v).project(cm);d.style.left=(v.x*.5+.5)*W()+8+"px";d.style.top=(-v.y*.5+.5)*420-8+"px"})})();
+addEventListener("resize",()=>{rn.setSize(W(),420);cm.aspect=W()/420;cm.updateProjectionMatrix()})})();
+// Demo
+(function(){const S=$("#scr"),G=$("#log"),IT=[["Item A",50],["Item B",80],["Item C",120]];let n=0,busy=0,sel;
+const lg=(t,c="")=>{const d=document.createElement("div");d.className=c;d.textContent=new Date().toLocaleTimeString([], {hour12:false})+" "+t;G.append(d);G.scrollTop=1e9},id=(p,k)=>p+"-"+String(k).padStart(4,"0");
+function home(){busy=0;S.innerHTML="<h4>VENDRON · Ready</h4>"+IT.map((r,i)=>`<button class="it" data-i="${i}" type="button"><span>${r[0]}</span><span>PKR ${r[1]}</span></button>`).join("")+'<div class="drop" id="dr"></div>';S.querySelectorAll(".it").forEach(b=>b.onclick=()=>pick(+b.dataset.i))}
+function pick(i){if(busy)return;busy=1;sel=IT[i];n++;const t=id("TXN",n);lg(`${t} created · ${sel[0]} · PKR ${sel[1]}`);
+let q="";for(let k=0;k<225;k++)q+=`<i class="${(k*7+k%5*3+n)%3?"w":""}"></i>`;
+S.innerHTML=`<h4>Scan to pay</h4><div class="qr">${q}</div><p>${t} · PKR ${sel[1]}</p><button class="it" id="a" type="button">Wallet pays</button><button class="it" id="b" type="button">Payment declined</button><button class="it" id="c" type="button">No payment (timeout)</button>`;
+$("#a").onclick=()=>paid(t);$("#b").onclick=()=>{lg(`${t} payment FAILED · no dispense`,"e");setTimeout(home,1200)};$("#c").onclick=()=>{lg(`${t} TIMEOUT after 120 s · cancelled`,"e");setTimeout(home,1200)}}
+function paid(t){lg(`${t} payment verified by server`,"k");const c=id("CMD",n);lg(`${c} → ESP32 {"slot":1,"action":"dispense"}`);S.innerHTML="<h4>Paid · Dispensing</h4><p>Relay ON, motor running…</p>";S.insertAdjacentHTML("beforeend",'<div class="drop" id="dr"></div>');
+setTimeout(()=>{if($("#flt").checked){lg(`${c} no ACK in 10 s · retry 1 failed · FAULT`,"e");lg(`${t} REFUND PKR ${sel[1]} issued`,"e");S.innerHTML="<h4>Fault</h4><p>Refund issued.</p>";setTimeout(home,1800);return}
+$("#dr").classList.add("go");setTimeout(()=>{lg(`${id("ACK",n)} done · ${t} complete`,"k");S.innerHTML="<h4>Take your item</h4><p>Thank you.</p>";setTimeout(home,1500)},1000)},700)}
+home();lg("Machine VND01 online")})();
+</script></body></html>
